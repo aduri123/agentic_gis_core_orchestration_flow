@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agentic GIS Core — Orchestration Flow (Dark)</title>
+  <meta name="description" content="Interactive SPAR core + detailed agent cards grouped by dominant phase (Sense, Plan, Act, Reflect). Dark Esri-style gradient with neon ring glow." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{
+      --bg1:#0b1220; /* deep indigo */
+      --bg2:#0f1a33; /* darker navy */
+      --panel:rgba(255,255,255,.06);
+      --border:rgba(255,255,255,.10);
+      --muted:#b6c2ff; /* soft indigo tint for text */
+    }
+    body{background: radial-gradient(1200px 700px at 20% -10%, #1b2761 0%, transparent 60%),
+                   radial-gradient(900px 600px at 100% 0%, #103b6b 0%, transparent 55%),
+                   linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);} 
+    .card{border-radius:1.25rem;background:var(--panel);backdrop-filter: blur(6px);box-shadow:0 10px 30px rgba(0,0,0,.35);border:1px solid var(--border)}
+    .chip{font-size:.72rem;letter-spacing:.04em}
+    .ring-btn{transition:transform .15s ease,opacity .15s ease;cursor:pointer;filter: drop-shadow(0 0 0 rgba(255,255,255,0));}
+    .ring-btn:hover{transform:scale(1.02)}
+    html{scroll-behavior:smooth}
+    .glow-cyan{filter: drop-shadow(0 0 8px rgba(34,211,238,.75)) drop-shadow(0 0 16px rgba(34,211,238,.45));}
+    .glow-amber{filter: drop-shadow(0 0 8px rgba(245,158,11,.75)) drop-shadow(0 0 16px rgba(245,158,11,.45));}
+    .glow-indigo{filter: drop-shadow(0 0 8px rgba(99,102,241,.75)) drop-shadow(0 0 16px rgba(99,102,241,.45));}
+    .glow-rose{filter: drop-shadow(0 0 8px rgba(251,113,133,.75)) drop-shadow(0 0 16px rgba(251,113,133,.45));}
+  </style>
+</head>
+<body class="min-h-screen text-slate-100">
+  <main class="max-w-7xl mx-auto px-6 md:px-10 py-10">
+    <!-- Header -->
+    <header class="mb-6">
+      <h1 class="text-3xl md:text-5xl font-semibold tracking-tight text-white">Agentic GIS Core — Orchestration Flow</h1>
+      <p class="mt-2 text-slate-300">Interactive SPAR core + detailed agent cards grouped by dominant phase.</p>
+    </header>
+
+    <!-- Hero panel with ring + legend -->
+    <section class="card p-6 md:p-8">
+      <div class="grid md:grid-cols-2 gap-10 items-center">
+        <!-- Left: bullets -->
+        <div>
+          <h2 class="text-xl font-semibold text-white">Agentic GIS Core — Orchestration Flow</h2>
+          <ul class="mt-3 space-y-2 text-slate-200">
+            <li><span class="font-semibold">SPAR loop:</span> Agent reasoning cycle</li>
+            <li><span class="font-semibold">Standards:</span> OGC API / ArcGIS REST</li>
+            <li><span class="font-semibold">Security:</span> OAuth2 scopes</li>
+            <li><span class="font-semibold">Governance:</span> Evidence + Audit Trail</li>
+          </ul>
+          <div class="mt-4 inline-flex gap-2 flex-wrap">
+            <span class="chip px-2 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-300/30">Sense</span>
+            <span class="chip px-2 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-300/30">Plan</span>
+            <span class="chip px-2 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-300/30">Act</span>
+            <span class="chip px-2 py-1 rounded-full bg-rose-500/10 text-rose-300 border border-rose-300/30">Reflect</span>
+          </div>
+        </div>
+
+        <!-- Right: ring diagram + architecture tabs -->
+        <div class="relative">
+          <!-- Tabs -->
+          <div class="mb-3 inline-flex rounded-xl border border-white/10 bg-white/5 p-1">
+            <button id="tab-ring" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/10 text-white">SPAR Ring</button>
+            <button id="tab-arch" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-200">Architecture</button>
+          </div>
+
+          <!-- Panel: Ring -->
+          <div id="panel-ring" class="flex items-center justify-center">
+            <div class="flex flex-col items-center">
+              <svg viewBox="0 0 260 260" class="w-72 h-72 md:w-[22rem] md:h-[22rem]">
+                <circle cx="130" cy="130" r="100" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="26" />
+                <path id="arc-sense" class="ring-btn" fill="none" stroke="#22d3ee" stroke-width="26" stroke-linecap="round" d="M130,30 a100,100 0 0 1 80,40" />
+                <path id="arc-plan" class="ring-btn" fill="none" stroke="#f59e0b" stroke-width="26" stroke-linecap="round" d="M210,70 a100,100 0 0 1 0,120" />
+                <path id="arc-act" class="ring-btn" fill="none" stroke="#6366f1" stroke-width="26" stroke-linecap="round" d="M210,190 a100,100 0 0 1 -160,0" />
+                <path id="arc-reflect" class="ring-btn" fill="none" stroke="#fb7185" stroke-width="26" stroke-linecap="round" d="M50,190 a100,100 0 0 1 0,-120" />
+                <text x="130" y="18" text-anchor="middle" font-size="10" fill="#cbd5e1">SENSE</text>
+                <text x="238" y="134" text-anchor="middle" font-size="10" fill="#cbd5e1">PLAN</text>
+                <text x="130" y="248" text-anchor="middle" font-size="10" fill="#cbd5e1">ACT</text>
+                <text x="22"  y="134" text-anchor="middle" font-size="10" fill="#cbd5e1">REFLECT</text>
+                <circle cx="130" cy="130" r="64" fill="rgba(2,6,23,.55)" stroke="rgba(255,255,255,.18)" stroke-width="2" />
+                <text x="130" y="112" text-anchor="middle" font-size="18" font-weight="700" fill="#e2e8f0">🤖</text>
+                <text x="130" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Agentic GIS Core</text>
+                <text x="130" y="156" text-anchor="middle" font-size="9" fill="#cbd5e1">SDI/ArcGIS • LangChain/LangGraph • OGC/REST</text>
+                <text x="130" y="168" text-anchor="middle" font-size="9" fill="#cbd5e1">Least-privilege • Evidence • Audit</text>
+              </svg>
+              <p class="mt-3 text-center text-xs text-slate-300">Hover or click a ring arc to jump and highlight related agents.</p>
+            </div>
+          </div>
+
+          <!-- Panel: Architecture (hidden by default) -->
+          <div id="panel-arch" class="hidden">
+            <svg viewBox="0 0 820 540" class="w-full h-auto">
+              <!-- Left security column -->
+              <rect x="20" y="20" width="140" height="500" rx="16" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)" />
+              <text x="90" y="55" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="700">SECURITY
+& GOVERNANCE</text>
+              <text x="90" y="90" text-anchor="middle" font-size="11" fill="#cbd5e1">Identity • Access</text>
+              <text x="90" y="110" text-anchor="middle" font-size="11" fill="#cbd5e1">Policy • Sandbox</text>
+
+              <!-- MCP Server -->
+              <rect x="190" y="40" width="220" height="80" rx="16" fill="#0b3b3f" stroke="#0ea5a4" />
+              <text x="300" y="70" text-anchor="middle" font-size="16" fill="#e2e8f0" font-weight="700">MCP Server</text>
+              <text x="300" y="90" text-anchor="middle" font-size="11" fill="#a7f3d0">Secure gateway — RBAC/ABAC</text>
+
+              <!-- Orchestrator -->
+              <rect x="190" y="140" width="220" height="80" rx="16" fill="#0f2e4f" stroke="#60a5fa" />
+              <text x="300" y="170" text-anchor="middle" font-size="16" fill="#e2e8f0" font-weight="700">Agentic Orchestrator</text>
+              <text x="300" y="190" text-anchor="middle" font-size="11" fill="#bfdbfe">LLM Agents • Reasoning • Tasks</text>
+
+              <!-- Validation Layer -->
+              <rect x="190" y="240" width="220" height="90" rx="16" fill="#3b0d1f" stroke="#fb7185" />
+              <text x="300" y="270" text-anchor="middle" font-size="16" fill="#ffe4e6" font-weight="700">Validation Layer</text>
+              <text x="300" y="288" text-anchor="middle" font-size="11" fill="#fecdd3">Consolidate • Apply rules</text>
+              <text x="300" y="306" text-anchor="middle" font-size="11" fill="#fecdd3">Auditability • Traceability</text>
+
+              <!-- Government Applications -->
+              <rect x="450" y="40" width="330" height="210" rx="16" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)" />
+              <text x="615" y="70" text-anchor="middle" font-size="16" fill="#ffffff" font-weight="700">Government Applications</text>
+              <text x="470" y="92" font-size="12" fill="#cbd5e1">• Urban Planning • Permit validation • Zoning compliance</text>
+              <text x="470" y="112" font-size="12" fill="#cbd5e1">• Automated checks • Public Works • Infrastructure</text>
+              <text x="470" y="132" font-size="12" fill="#cbd5e1">• Land‑use Monitoring • Health & Safety inspections</text>
+
+              <!-- GeoAI Models -->
+              <rect x="450" y="270" width="330" height="110" rx="16" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)" />
+              <text x="615" y="298" text-anchor="middle" font-size="16" fill="#ffffff" font-weight="700">GeoAI Models</text>
+              <text x="470" y="320" font-size="12" fill="#cbd5e1">RandLA‑Net • Mask R‑CNN • PointCNN</text>
+
+              <!-- Knowledge Graph + SDI -->
+              <rect x="190" y="360" width="590" height="120" rx="16" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)" />
+              <text x="485" y="388" text-anchor="middle" font-size="16" fill="#ffffff" font-weight="700">ArcGIS Knowledge Graph & SDI Connectors</text>
+              <text x="210" y="410" font-size="12" fill="#cbd5e1">Entity & Relationship Store • WMS/WFS/API</text>
+
+              <!-- Footnotes -->
+              <text x="210" y="500" font-size="12" fill="#cbd5e1">Orchestration: LangGraph</text>
+              <text x="430" y="500" font-size="12" fill="#cbd5e1">Connectors: MCP (vector DB/APIs)</text>
+
+              <!-- arrows -->
+              <defs>
+                <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#94a3b8"/></marker>
+              </defs>
+              <path d="M410,80 L450,80" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+              <path d="M410,180 L450,180" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+              <path d="M410,285 L450,285" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+              <path d="M300,330 L300,360" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to read -->
+      <div class="grid md:grid-cols-2 gap-8 mt-10">
+        <div></div>
+        <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+          <h3 class="font-semibold text-white">How to read this</h3>
+          <ul class="mt-2 list-disc pl-5 text-slate-200">
+            <li>Each agent uses all SPAR steps; we group it by its <em>dominant</em> step.</li>
+            <li>Use the tabs to switch between the SPAR ring and the Architecture view.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SENSE -->
+    <section id="sense" class="mt-12">
+      <h2 class="text-2xl font-semibold text-white">Sense-focused Agents</h2>
+      <p class="mt-1 text-slate-300 max-w-3xl">Agents here primarily detect, ingest, or observe signals from imagery, SDI, or IoT — then hand findings to Plan/Act agents.</p>
+
+      <!-- Change Detection Agent -->
+      <article class="mt-6 card p-6 relative">
+        <span class="absolute right-4 top-4 chip px-2 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-300/30">SENSE</span>
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">🛰️</div>
+          <div>
+            <h3 class="text-xl font-semibold text-white">Change Detection & Unauthorized Construction Agent</h3>
+            <p class="mt-1 text-slate-200">Detects unauthorized structures using temporal imagery and cadastral basemaps.</p>
+            <ul class="mt-3 list-disc pl-6 text-slate-200">
+              <li><strong>Sense:</strong> Reads aerial imagery and LiDAR time series via OGC/WMTS.</li>
+              <li><strong>Plan:</strong> Compares with official footprint layer from SDI.</li>
+              <li><strong>Act:</strong> Highlights deviations outside approved boundaries.</li>
+              <li><strong>Reflect:</strong> Generates inspection task list and preview thumbnails.</li>
+              <li><strong>Toolchain:</strong> ArcGIS Image Service + LangChain Validator → ArcGIS Dashboard.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Public Health GeoAI Agent -->
+      <article class="mt-6 card p-6 relative">
+        <span class="absolute right-4 top-4 chip px-2 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-300/30">SENSE</span>
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">🩺</div>
+          <div>
+            <h3 class="text-xl font-semibold text-white">Public Health GeoAI Agent</h3>
+            <p class="mt-1 text-slate-200">Monitors outbreaks and clusters using spatial and temporal analysis.</p>
+            <ul class="mt-3 list-disc pl-6 text-slate-200">
+              <li><strong>Sense:</strong> Collects anonymized health event data from SDI feeds.</li>
+              <li><strong>Plan:</strong> Applies spatial clustering and trend detection models.</li>
+              <li><strong>Act:</strong> Issues alerts to emergency units and dashboards.</li>
+              <li><strong>Reflect:</strong> Publishes weekly hotspot bulletins and maps.</li>
+              <li><strong>Toolchain:</strong> GeoAI + Scan Statistics → ArcGIS Dashboard.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- PLAN -->
+    <section id="plan" class="mt-16">
+      <h2 class="text-2xl font-semibold text-white">Plan-focused Agents</h2>
+      <p class="mt-1 text-slate-300 max-w-3xl">Agents here structure rules and scenarios that downstream Act agents execute and validate.</p>
+
+      <!-- Bylaw Parsing Agent -->
+      <article class="mt-6 card p-6 relative">
+        <span class="absolute right-4 top-4 chip px-2 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-300/30">PLAN</span>
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">📚</div>
+          <div>
+            <h3 class="text-xl font-semibold text-white">Bylaw Parsing & Semantic Retrieval Agent</h3>
+            <p class="mt-1 text-slate-200">Transforms lengthy planning documents into structured, searchable rule sets for agents and analysts.</p>
+            <ul class="mt-3 list-disc pl-6 text-slate-200">
+              <li><strong>Sense:</strong> Extracts text from uploaded PDFs (EN/AR).</li>
+              <li><strong>Plan:</strong> Segments and embeds content using pgvector or Deep Lake.</li>
+              <li><strong>Act:</strong> Performs natural-language Q&A for zoning rules.</li>
+              <li><strong>Reflect:</strong> Produces JSON-formatted rule summaries with citations.</li>
+              <li><strong>Toolchain:</strong> RAG + LangChain Retriever → ArcGIS Knowledge Graph.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Land-Use Forecasting Agent -->
+      <article class="mt-6 card p-6 relative">
+        <span class="absolute right-4 top-4 chip px-2 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-300/30">PLAN</span>
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">🧠</div>
+          <div>
+            <h3 class="text-xl font-semibold text-white">Land-Use Forecasting & Scenario Simulation Agent</h3>
+            <p class="mt-1 text-slate-200">Evaluates rezoning and development options using predictive KPIs for jobs, housing, and accessibility.</p>
+            <ul class="mt-3 list-disc pl-6 text-slate-200">
+              <li><strong>Sense:</strong> Collects zoning, transport, and demographic data.</li>
+              <li><strong>Plan:</strong> Builds multiple growth scenarios and policy levers.</li>
+              <li><strong>Act:</strong> Runs spatial and statistical simulations.</li>
+              <li><strong>Reflect:</strong> Outputs StoryMaps and dashboards for decision-makers.</li>
+              <li><strong>Toolchain:</strong> Scenario Planner + GeoAI → ArcGIS Dashboards.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ACT -->
+    <section id="act" class="mt-16">
+      <h2 class="text-2xl font-semibold text-white">Act-focused Agents</h2>
+      <p class="mt-1 text-slate-300 max-w-3xl">Agents here execute validations and actions that generate approvals, tasks, or decisions.</p>
+
+    <!-- Zoning & Building Compliance Agent -->
+      <article class="mt-6 card p-6 relative">
+        <span class="absolute right-4 top-4 chip px-2 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-300/30">ACT</span>
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">🏗️</div>
+          <div>
+            <h3 class="text-xl font-semibold text-white">Zoning & Building Compliance Agent</h3>
+            <p class="mt-1 text-slate-200">Validates parcels against zoning bylaws and produces explainable compliance reports.</p>
+            <ul class="mt-3 list-disc pl-6 text-slate-200">
+              <li><strong>Sense:</strong> Reads Parcel and Zoning layers from ArcGIS REST (read-only).</li>
+              <li><strong>Plan:</strong> Fetches rule embeddings from Vector DB (pgvector/Deep Lake).</li>
+              <li><strong>Act:</strong> Executes ArcGIS GP buffers/intersect to check setbacks, FAR, and height limits.</li>
+              <li><strong>Reflect:</strong> Generates PASS/FAIL with evidence maps and timestamps, downloadable PDF summary.</li>
+              <li><strong>Toolchain:</strong> LangChain Planner → ArcGIS GP Tools → WeasyPrint Report.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Infrastructure Coordination Agent -->
+      <article class="mt-6 card p-6 relative">
+        <span class="absolute right-4 top-4 chip px-2 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-300/30">ACT</span>
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">🧭</div>
+          <div>
+            <h3 class="text-xl font-semibold text-white">Infrastructure Coordination Agent</h3>
+            <p class="mt-1 text-slate-200">Coordinates utilities and public works to avoid overlapping excavations.</p>
+            <ul class="mt-3 list-disc pl-6 text-slate-200">
+              <li><strong>Sense:</strong> Reads proposed work orders and utility layers.</li>
+              <li><strong>Plan:</strong> Checks spatial overlaps and ownership.</li>
+              <li><strong>Act:</strong> Notifies agencies and proposes alternative schedules.</li>
+              <li><strong>Reflect:</strong> Logs coordination results with timestamps.</li>
+              <li><strong>Toolchain:</strong> ArcGIS Intersect + LangChain Planner → Audit Log.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Maintenance Prioritization Agent -->
+      <article class="mt-6 card p-6 relative">
+        <span class="absolute right-4 top-4 chip px-2 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-300/30">ACT</span>
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">🛣️</div>
+          <div>
+            <h3 class="text-xl font-semibold text-white">Maintenance Prioritization Agent</h3>
+            <p class="mt-1 text-slate-200">Ranks infrastructure maintenance based on risk, condition, and public impact.</p>
+            <ul class="mt-3 list-disc pl-6 text-slate-200">
+              <li><strong>Sense:</strong> Ingests IoT condition sensors and imagery.</li>
+              <li><strong>Plan:</strong> Computes severity × traffic × cost impact scores.</li>
+              <li><strong>Act:</strong> Generates ranked maintenance lists.</li>
+              <li><strong>Reflect:</strong> Sends updates to Work Force Management (WFM).</li>
+              <li><strong>Toolchain:</strong> GeoAI Model + ArcGIS Feature Layer → WFM Export.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Infrastructure Digital Twin Agent -->
+      <article class="mt-6 card p-6 relative">
+        <span class="absolute right-4 top-4 chip px-2 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-300/30">ACT</span>
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">🏗</div>
+          <div>
+            <h3 class="text-xl font-semibold text-white">Infrastructure Digital Twin Agent</h3>
+            <p class="mt-1 text-slate-200">Maintains a live 3D registry of infrastructure assets linked with IoT and condition data.</p>
+            <ul class="mt-3 list-disc pl-6 text-slate-200">
+              <li><strong>Sense:</strong> Connects to IoT sensors and real-time feeds.</li>
+              <li><strong>Plan:</strong> Monitors asset lifecycle and risk scores.</li>
+              <li><strong>Act:</strong> Schedules maintenance or inspections automatically.</li>
+              <li><strong>Reflect:</strong> Updates the 3D Twin database and dashboard indicators.</li>
+              <li><strong>Toolchain:</strong> ArcGIS API + Sensor API → Digital Twin Dashboard.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- REFLECT -->
+    <section id="reflect" class="mt-16">
+      <h2 class="text-2xl font-semibold text-white">Reflect-focused Agents</h2>
+      <p class="mt-1 text-slate-300 max-w-3xl">Agents here produce evidence packs, KPIs, audits, and lessons that improve future cycles.</p>
+
+      <!-- Title–Parcel Cross-Verification Agent -->
+      <article class="mt-6 card p-6 relative">
+        <span class="absolute right-4 top-4 chip px-2 py-1 rounded-full bg-rose-500/10 text-rose-300 border border-rose-300/30">REFLECT</span>
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">🧾</div>
+          <div>
+            <h3 class="text-xl font-semibold text-white">Title–Parcel Cross-Verification Agent</h3>
+            <p class="mt-1 text-slate-200">Cross-verifies deed coordinates with cadastral boundaries to flag overlaps and encroachments.</p>
+            <ul class="mt-3 list-disc pl-6 text-slate-200">
+              <li><strong>Sense:</strong> Reads coordinate data from title deed (PDF/Excel).</li>
+              <li><strong>Plan:</strong> Normalizes CRS and geometry precision using ArcPy Describe.</li>
+              <li><strong>Act:</strong> Performs topology validation with parcel feature service.</li>
+              <li><strong>Reflect:</strong> Generates integrity report with visual overlay and flagged errors.</li>
+              <li><strong>Toolchain:</strong> ArcPy + ArcGIS REST + ReportLab PDF Output.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Health Access Agent -->
+      <article class="mt-6 card p-6 relative">
+        <span class="absolute right-4 top-4 chip px-2 py-1 rounded-full bg-rose-500/10 text-rose-300 border border-rose-300/30">REFLECT</span>
+        <div class="flex items-start gap-3">
+          <div class="text-2xl">🏥</div>
+          <div>
+            <h3 class="text-xl font-semibold text-white">Health Access Agent</h3>
+            <p class="mt-1 text-slate-200">Analyzes accessibility to healthcare facilities and identifies underserved areas.</p>
+            <ul class="mt-3 list-disc pl-6 text-slate-200">
+              <li><strong>Sense:</strong> Uses ArcGIS Network Analyst to compute drive-time zones.</li>
+              <li><strong>Plan:</strong> Correlates population density and facility coverage.</li>
+              <li><strong>Act:</strong> Identifies gaps and recommends new site locations.</li>
+              <li><strong>Reflect:</strong> Produces KPI maps and reports for planners.</li>
+              <li><strong>Toolchain:</strong> ArcGIS Network Service + Python API → Dashboard.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="mt-16 text-sm text-slate-300/90">
+      <p>Non‑disruptive architecture — read-only OGC/REST access, least-privilege tokens, time-stamped evidence, and audit logs.</p>
+    </footer>
+  </main>
+
+  <script>
+    // Single script block — fixed duplicate <script> bug
+    document.addEventListener('DOMContentLoaded', () => {
+      // Click arcs to scroll to sections + add glow on hover
+      const map = {
+        'arc-sense':['#sense','glow-cyan'],
+        'arc-plan':['#plan','glow-amber'],
+        'arc-act':['#act','glow-indigo'],
+        'arc-reflect':['#reflect','glow-rose']
+      };
+      Object.keys(map).forEach(id=>{
+        const el = document.getElementById(id);
+        if(!el) return;
+        const glowClass = map[id][1];
+        el.addEventListener('click', ()=>{
+          const target = document.querySelector(map[id][0]);
+          if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+        });
+        el.addEventListener('mouseenter', ()=>{ el.classList.add(glowClass); el.style.opacity = 0.95; });
+        el.addEventListener('mouseleave', ()=>{ el.classList.remove(glowClass); el.style.opacity = 1; });
+      });
+
+      // Tabs: Ring vs Architecture
+      const tabRing = document.getElementById('tab-ring');
+      const tabArch = document.getElementById('tab-arch');
+      const panelRing = document.getElementById('panel-ring');
+      const panelArch = document.getElementById('panel-arch');
+      function setTab(which){
+        const active = (btn)=>{btn.classList.add('bg-white/10','text-white'); btn.classList.remove('text-slate-200');}
+        const idle = (btn)=>{btn.classList.remove('bg-white/10','text-white'); btn.classList.add('text-slate-200');}
+        if(which==='ring'){panelRing.classList.remove('hidden'); panelArch.classList.add('hidden'); active(tabRing); idle(tabArch);} 
+        else {panelArch.classList.remove('hidden'); panelRing.classList.add('hidden'); active(tabArch); idle(tabRing);} 
+      }
+      tabRing && tabRing.addEventListener('click', ()=>setTab('ring'));
+      tabArch && tabArch.addEventListener('click', ()=>setTab('arch'));
+
+      // --- Minimal self-tests (won't affect UI) ---
+      console.assert(document.getElementById('arc-sense'), 'TEST: arc-sense exists');
+      console.assert(document.getElementById('tab-ring'), 'TEST: tab-ring exists');
+      console.assert(document.getElementById('panel-arch'), 'TEST: panel-arch exists');
+    });
+  </script>
+</body>
+</html>
